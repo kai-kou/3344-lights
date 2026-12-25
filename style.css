@@ -1061,3 +1061,12 @@ footer {
   padding-left: 1.3em;
   margin: 0.6em 0 0;
 }
+#read ul {
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.8;
+}
+#read li + li {
+  margin-top: 0.7em;
+}
