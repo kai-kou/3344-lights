@@ -134,6 +134,7 @@
     last = 0,
     slow = 0,
     geo = [],
+    tops = null,
     curS = -1;
   try {
     const v = localStorage.getItem('lights-still');
@@ -158,6 +159,12 @@
     geo = S.map(e => {
       const t = e.offsetTop;
       return { t, h: e.offsetHeight, hold: Math.max(1, e.offsetHeight - vh) };
+    });
+    // 文章を上に置く場面（4、6、7）は、文章の下端と数字の札の高さを3Dの側へ渡す
+    tops = S.map((e, i) => {
+      if (i !== 4 && i !== 6 && i !== 7) return 0;
+      const tx = e.querySelector('.tx');
+      return (tx.offsetTop + tx.offsetHeight + (i === 7 ? 84 : 54)) / vh;
     });
     dirty = true;
   };
@@ -286,6 +293,7 @@
         ...st,
         r,
         short,
+        tops,
         time: (now / 1000) % 1000,
         still,
         drift: !still,

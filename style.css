@@ -727,6 +727,16 @@ footer {
     margin-inline: auto;
   }
 }
+@media (max-width: 1500px) and (min-aspect-ratio: 5/4) {
+  #labels .up.tower:not(.one) span {
+    white-space: normal;
+    width: max-content;
+    max-width: 7.8em;
+    line-height: 1.25;
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+}
 @media (max-width: 600px) {
   body {
     font-size: 15.5px;

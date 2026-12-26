@@ -789,7 +789,7 @@ c*=1.08;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float vg=1.-dot(v-.5,v-.5)*.95;c
     };
 
     /* カメラ：注視点・向き・距離・画面内の置き場所を別々に決める */
-    function cams(asp, mid, sh) {
+    function cams(asp, mid, sh, tops) {
       const pt = portrait,
         tl = asp < 1.25,
         fov = pt ? 0.86 : 0.66,
@@ -799,12 +799,14 @@ c*=1.08;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float vg=1.-dot(v-.5,v-.5)*.95;c
         const t = Math.tan(fov / 2);
         return Math.max(H / 2 / (t * use[1]), W / 2 / (t * asp * use[0]));
       };
+      // 文章を上に置く場面では、文章の下に残った高さ（上端0〜下端1）へ3Dを収める
       const wd = !(pt || mid || tl || sh),
-        W2 = wd ? { sx: 0, sy: -0.29 } : {},
-        fw = (W, H) => {
+        top = i => Math.max(0.345, (tops && tops[i]) || 0),
+        W2 = i => (wd ? { sx: 0, sy: 0.055 - top(i) } : {}),
+        fw = (W, H, i) => {
           if (!wd) return fit(W, H);
           const t = Math.tan(fov / 2);
-          return Math.max(H / 2 / (t * 0.6), W / 2 / (t * asp * 0.86));
+          return Math.max(H / 2 / (t * (0.945 - top(i))), W / 2 / (t * asp * 0.86));
         };
       const c = (t, yaw, pitch, dist, o = {}) => ({ t, yaw, pitch, dist, fov, sx: ctr[0], sy: ctr[1], roll: 0, ...o });
       const tp = L.tp,
@@ -831,8 +833,8 @@ c*=1.08;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float vg=1.-dot(v-.5,v-.5)*.95;c
             pt ? [0, 0.4, -0.4] : [-0.2, 0.2, 0],
             pt ? 0.35 - 0.35 * ss(0, 0.8, u) : -0.5 + 0.5 * ss(0, 0.8, u),
             pt ? 0.8 : 0.52,
-            fw(pt ? 14.2 : 28, pt ? 30 : 13),
-            W2,
+            fw(pt ? 14.2 : 28, pt ? 30 : 13, 4),
+            W2(4),
           ),
         u => {
           const s = -9 + u * (NG * GS + 9.5),
@@ -847,7 +849,7 @@ c*=1.08;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float vg=1.-dot(v-.5,v-.5)*.95;c
             roll: Math.sin(s * 0.045) * 0.1,
           });
         },
-        u => c([-0.8, 3.7, 1], -0.42 + 0.34 * ss(0, 0.8, u), 0.07, fw(pt ? 15.6 : 17.5, 9.6), W2),
+        u => c([-0.8, 3.7, 1], -0.42 + 0.34 * ss(0, 0.8, u), 0.07, fw(pt ? 15.6 : 17.5, 9.6, 6), W2(6)),
         u => {
           const k = ss(0.45, 0.95, u),
             x = mix(-11, 0, k);
@@ -855,8 +857,8 @@ c*=1.08;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float vg=1.-dot(v-.5,v-.5)*.95;c
             [x * (pt ? 1 : 1), mix(3.6, 2.6, k), 0],
             0.42 * (1 - k),
             mix(0.34, 0.26, k),
-            fw(mix(pt ? 13 : 15, pt ? 33 : 34.5, k), mix(pt || tl ? 16 : sh ? 14 : 11.5, 9.5, k)),
-            W2,
+            fw(mix(pt ? 13 : 15, pt ? 33 : 34.5, k), mix(pt || tl ? 16 : sh ? 14 : 11.5, 9.5, k), 7),
+            W2(7),
           );
         },
         u => c([0, 8.0, 0], pt ? -0.16 : -0.3, 0.02, fit(pt ? 11.5 : 12, 17)),
@@ -1065,7 +1067,7 @@ c*=1.08;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float vg=1.-dot(v-.5,v-.5)*.95;c
       const asp = w / h;
       setPortrait(st.portrait !== undefined ? st.portrait : asp < 0.82);
       const { s, u, q } = resolve(st, asp),
-        C = cams(asp, st.center, st.short),
+        C = cams(asp, st.center, st.short, st.tops),
         get = (i, v) => (i === NS - 1 ? exCam(st.ex, asp, st.short) : C[i](v));
       const a = get(s, q > 0 ? 1 : u);
       let c = a;
